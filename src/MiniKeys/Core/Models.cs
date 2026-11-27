@@ -64,12 +64,14 @@ public enum StepType
 {
     KeyTap, KeyDown, KeyUp, TypeText,
     MouseClick, MouseDown, MouseUp, MouseMove, Scroll,
-    Delay, Media, Launch, SwitchMode, StopAll, ReleaseAll
+    Delay, Media, Launch, SwitchMode, StopAll, ReleaseAll, MicMute, AudioOutput
 }
 
 public enum MouseButton { Left, Right, Middle, Back, Forward }
 public enum MediaAction { VolumeUp, VolumeDown, Mute, PlayPause, Next, Previous, Stop }
 public enum ModeTarget { Next, Previous, Number }
+public enum MicAction { Toggle, Mute, Unmute }
+public enum OutputAction { Next, Previous, Specific }
 
 [Flags]
 public enum Mods { None = 0, Ctrl = 1, Shift = 2, Alt = 4, Win = 8 }
@@ -129,6 +131,13 @@ public class MacroStep : Obs
     public ModeTarget ModeTarget { get => _modeTarget; set { if (Set(ref _modeTarget, value)) Raise(nameof(Summary)); } }
     public int ModeNumber { get => _modeNumber; set { if (Set(ref _modeNumber, Math.Max(1, value))) Raise(nameof(Summary)); } }
 
+    MicAction _mic; OutputAction _output; string _deviceId = "", _deviceName = "";
+    public MicAction Mic { get => _mic; set { if (Set(ref _mic, value)) Raise(nameof(Summary)); } }
+    public OutputAction Output { get => _output; set { if (Set(ref _output, value)) Raise(nameof(Summary)); } }
+    /// <summary>Audio output to switch to (OutputAction.Specific): Windows endpoint id, plus the name as a fallback.</summary>
+    public string DeviceId { get => _deviceId; set => Set(ref _deviceId, value ?? ""); }
+    public string DeviceName { get => _deviceName; set { if (Set(ref _deviceName, value ?? "")) Raise(nameof(Summary)); } }
+
     [JsonIgnore]
     public string Summary => Type switch
     {
@@ -151,6 +160,12 @@ public class MacroStep : Obs
         StepType.SwitchMode => ModeTarget switch { ModeTarget.Next => "Next mode", ModeTarget.Previous => "Previous mode", _ => $"Go to mode {ModeNumber}" },
         StepType.StopAll => "Stop all running macros",
         StepType.ReleaseAll => "Let go of all held keys & buttons",
+        StepType.MicMute => Mic switch { MicAction.Mute => "Mute mic", MicAction.Unmute => "Unmute mic", _ => "Toggle mic mute" },
+        StepType.AudioOutput => Output switch
+        {
+            OutputAction.Next => "Next audio output", OutputAction.Previous => "Previous audio output",
+            _ => string.IsNullOrEmpty(DeviceName) ? "Audio output…" : "Output: " + DeviceName
+        },
         _ => Type.ToString()
     };
 

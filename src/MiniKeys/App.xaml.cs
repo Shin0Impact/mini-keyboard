@@ -61,6 +61,13 @@ public partial class App : Application
         Listener.ConnectionChanged += c => Dispatcher.BeginInvoke(() => OnConnectionChanged(c));
         Engine.InputSeen += (id, down) => Dispatcher.BeginInvoke(() => _main?.FlashInput(id, down));
         Engine.RunningChanged += () => Dispatcher.BeginInvoke(() => _main?.RefreshRunning());
+        Engine.Notice += (text, color) => Dispatcher.BeginInvoke(() =>
+        {
+            if (!Config.Settings.ShowOsd || _osd == null) return;
+            Brush b;
+            try { b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)); } catch { b = Brushes.White; }
+            _osd.Flash(text, "MiniKeys", b);
+        });
         Listener.Dormant = Config.Settings.HideWhenUnplugged;
         Listener.Start();
 

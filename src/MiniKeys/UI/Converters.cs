@@ -60,7 +60,8 @@ public static class Labels
             StepType.MouseUp => "Mouse button up", StepType.MouseMove => "Move mouse", StepType.Scroll => "Scroll wheel",
             StepType.Delay => "Wait / delay", StepType.Media => "Media & volume", StepType.Launch => "Open app / file / URL",
             StepType.SwitchMode => "Switch mode", StepType.StopAll => "Stop all macros",
-            StepType.ReleaseAll => "Let go of held keys", _ => s.ToString()
+            StepType.ReleaseAll => "Let go of held keys",
+            StepType.MicMute => "Microphone mute", StepType.AudioOutput => "Audio output device", _ => s.ToString()
         },
         Behavior b => b switch
         {
@@ -83,6 +84,8 @@ public static class Labels
             _ => "Mouse action"
         },
         OnboardMedia om => OnboardKey.Labels(om),
+        MicAction m => m switch { MicAction.Mute => "Mute", MicAction.Unmute => "Unmute", _ => "Toggle" },
+        OutputAction o2 => o2 switch { OutputAction.Next => "Next device", OutputAction.Previous => "Previous device", _ => "Specific device" },
         Overlap o => o switch
         {
             Overlap.Ignore => "Ignore extra presses until it finishes",
@@ -117,6 +120,8 @@ public static class Lists
     public static MediaAction[] MediaActions { get; } = Enum.GetValues<MediaAction>();
     public static ModeTarget[] ModeTargets { get; } = Enum.GetValues<ModeTarget>();
     public static Overlap[] Overlaps { get; } = Enum.GetValues<Overlap>();
+    public static MicAction[] MicActions { get; } = Enum.GetValues<MicAction>();
+    public static OutputAction[] OutputActions { get; } = Enum.GetValues<OutputAction>();
     public static OnboardKind[] OnboardKinds { get; } = Enum.GetValues<OnboardKind>();
     public static OnboardMedia[] OnboardMedias { get; } = Enum.GetValues<OnboardMedia>();
 }

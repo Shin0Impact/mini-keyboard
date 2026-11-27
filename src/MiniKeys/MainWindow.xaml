@@ -210,6 +210,24 @@
 
                     <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="Stops every repeating macro and releases anything macros are holding down."
                                Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter='StopAll'}"/>
+                    <!-- microphone -->
+                    <StackPanel Style="{StaticResource Row}" Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter='MicMute'}">
+                        <ComboBox ItemsSource="{x:Static ui:Lists.MicActions}" SelectedItem="{Binding Mic}" ItemTemplate="{StaticResource EnumItem}" Width="140"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="   your default microphone, for every app" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- audio output -->
+                    <StackPanel Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter='AudioOutput'}">
+                        <StackPanel Style="{StaticResource Row}">
+                            <ComboBox ItemsSource="{x:Static ui:Lists.OutputActions}" SelectedItem="{Binding Output}" ItemTemplate="{StaticResource EnumItem}" Width="160"/>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Row}" Visibility="{Binding Output, Converter={StaticResource EnumVis}, ConverterParameter='Specific'}">
+                            <ComboBox Width="290" Loaded="OutputDevices_Load" DropDownOpened="OutputDevices_Load" SelectionChanged="OutputDevice_Changed" Tag="{Binding}"
+                                      DisplayMemberPath="Name" ToolTip="Playback devices currently connected"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="Switches the default playback device for all apps, media and calls."/>
+                    </StackPanel>
+
                     <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="Releases every key, mouse button and momentary mode that macros are holding. Repeating macros keep running."
                                Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter='ReleaseAll'}"/>
                 </StackPanel>

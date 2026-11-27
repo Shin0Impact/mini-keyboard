@@ -188,7 +188,8 @@ public static class Standalone
     static string Labels_Of(StepType t) => t switch
     {
         StepType.TypeText => "Type text", StepType.Launch => "Open app", StepType.SwitchMode => "Switch mode",
-        StepType.StopAll => "Stop all", StepType.ReleaseAll => "Let go of held keys", StepType.KeyDown or StepType.KeyUp => "Key down / up",
+        StepType.StopAll => "Stop all", StepType.ReleaseAll => "Let go of held keys",
+        StepType.MicMute => "Mic mute", StepType.AudioOutput => "Audio output", StepType.KeyDown or StepType.KeyUp => "Key down / up",
         StepType.MouseDown or StepType.MouseUp => "Mouse down / up", StepType.MouseClick => "Multi / side-button click",
         StepType.MouseMove => "Absolute mouse move", StepType.Scroll => "Horizontal scroll", _ => t.ToString()
     };

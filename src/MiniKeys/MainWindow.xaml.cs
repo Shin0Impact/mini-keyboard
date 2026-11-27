@@ -559,6 +559,32 @@ public partial class MainWindow : Window
         btn.IsEnabled = true;
     }
 
+    // ---------------- audio output picker
+    bool _fillingDevices;
+    void OutputDevices_Load(object? sender, EventArgs e)
+    {
+        if (sender is not ComboBox box || box.Tag is not MacroStep step) return;
+        _fillingDevices = true;
+        try
+        {
+            var devs = Audio.OutputDevices();
+            // Keep a saved device visible even when it's unplugged right now.
+            if (step.DeviceName.Length > 0 && !devs.Any(d => d.Id == step.DeviceId || d.Name == step.DeviceName))
+                devs.Insert(0, new AudioDevice(step.DeviceId, step.DeviceName + " (not connected)", false));
+            box.ItemsSource = devs;
+            box.SelectedItem = devs.FirstOrDefault(d => d.Id == step.DeviceId) ?? devs.FirstOrDefault(d => d.Name.StartsWith(step.DeviceName) && step.DeviceName.Length > 0);
+        }
+        catch (Exception ex) { Log.Error("list audio outputs", ex); }
+        finally { _fillingDevices = false; }
+    }
+
+    void OutputDevice_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_fillingDevices || sender is not ComboBox { Tag: MacroStep step, SelectedItem: AudioDevice d } || d.Name.EndsWith("(not connected)")) return;
+        step.DeviceId = d.Id;
+        step.DeviceName = d.Name;
+    }
+
     void Browse_Click(object sender, RoutedEventArgs e)
     {
         if (StepOf(sender) is not { } step) return;

@@ -51,6 +51,8 @@ public sealed class Engine
     public event Action<bool>? StateChanged;
     public event Action<int, bool>? InputSeen;
     public event Action? RunningChanged;
+    /// <summary>Short status for the overlay (text, accent colour), e.g. "Mic muted".</summary>
+    public event Action<string, string>? Notice;
 
     public Profile DefaultProfile => _cfg.Profiles.FirstOrDefault(p => p.IsDefault) ?? _cfg.Profiles[0];
     public Profile ActiveProfile { get { lock (_gate) return _active; } }
@@ -511,6 +513,27 @@ public sealed class Engine
                 break;
             case StepType.ReleaseAll:
                 ReleaseAllHeld();
+                break;
+            case StepType.MicMute:
+                try
+                {
+                    var muted = Audio.SetMicMute(s.Mic switch { MicAction.Mute => true, MicAction.Unmute => false, _ => null });
+                    Notice?.Invoke(muted == null ? "No microphone found" : muted.Value ? "Mic muted" : "Mic on", muted == true ? "#FF5A6A" : "#2ED47A");
+                }
+                catch (Exception ex) { Log.Error("mic mute", ex); }
+                break;
+            case StepType.AudioOutput:
+                try
+                {
+                    var dev = s.Output switch
+                    {
+                        OutputAction.Next => Audio.CycleOutput(1),
+                        OutputAction.Previous => Audio.CycleOutput(-1),
+                        _ => Audio.SelectOutput(s.DeviceId, s.DeviceName)
+                    };
+                    Notice?.Invoke(dev == null ? $"Output not found: {s.DeviceName}" : "Output: " + dev.Name, "#3DB8FF");
+                }
+                catch (Exception ex) { Log.Error("audio output", ex); }
                 break;
         }
     }
